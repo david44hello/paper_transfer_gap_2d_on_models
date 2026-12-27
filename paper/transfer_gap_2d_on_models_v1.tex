@@ -1,0 +1,264 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={One Spin Component Detects the Full Transfer Gap in the Square-Lattice O(N) Model for N ≥ 3},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ii}{\mathrm i}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\SO}{SO}
+\newcommand{\gap}{m_{\mathrm{inv}}}
+\newcommand{\spin}{m_{\mathrm{spin}}}
+\newcommand{\full}{m_{\mathrm{full}}}
+
+\title[Full Transfer Gap in the Square-Lattice $O(N)$ Model]{One Spin Component Detects the Full Transfer Gap in the Square-Lattice $O(N)$ Model for $N \ge 3$}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B20; Secondary 81T25, 60K35, 30C15}
+\keywords{classical $O(N)$ spin model, transfer operator, spectral gap, rotation-invariant sector, real stable polynomials, Lee--Yang theorem}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25684615}{December 27, 2026, 11:30 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/NGXKM.SZPNB}{mathpreprints.org/NGXKM.SZPNB}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+For the classical nearest-neighbor bilinear $O(N)$ ferromagnet of unit spins on the square lattice at zero field, in its periodic plane state, we prove that for every $N \ge 3$ and every positive finite temperature the full transfer gap equals the axial spin mass (the inverse axial exponential spin correlation length). The spectral gap above the constants in the $\mathrm{SO}(N)$-invariant sector lies between this mass and twice this mass; these bounds apply to the invariant sector as a whole, without asserting that any single observable attains either endpoint. Combined with our earlier charged-sector asymptotics for $N \ge 4$, this establishes Polyakov's one-loop mass-gap law with exponent $2\pi/(N-2)$ for both the full transfer gap and the rotation-invariant sector for every $N \ge 4$, supplying the missing lower bound on the rotation-invariant gap when $N \ge 5$. As the main finite-volume ingredient, on every finite undirected graph of zero-field ferromagnetic unit spins with $N \ge 2$, we bound the magnitude of the covariance of any two nonempty spin monomials by $64^n n!$ times the largest magnitude of the single-component spin two-point function between their supports, where $n$ is the total degree. The proof combines the polynomial Lee--Yang theorem for classical rotors with a weighted sign-averaging comparison for real stable polynomials.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/NGXKM.SZPNB}{mathpreprints.org/NGXKM.SZPNB} and \href{https://github.com/david44hello/paper_transfer_gap_2d_on_models/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-27, 11:30 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25684615}{doi:10.5281/zenodo.25684615} (latest \href{https://doi.org/10.5281/zenodo.25684614}{25684614}) \textperiodcentered{} \href{https://github.com/david44hello/paper_transfer_gap_2d_on_models/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_transfer_gap_2d_on_models/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+This paper compares the full transfer-operator gap, the rotation-invariant gap, and the spin two-point decay rate in the two-dimensional classical $O(N)$ lattice model. Its two main conclusions are:
+\begin{itemize}[leftmargin=1.5em,topsep=3pt,itemsep=1pt]
+\item One spin component decays at the slowest exponential rate allowed by the full transfer gap, at every positive finite temperature and every $N \ge 3$.
+\item The rotation-invariant gap above the constants lies between the spin mass and twice that mass at every positive finite temperature and every $N \ge 3$. For $N \ge 5$, the lower bound supplies the missing direction in the one-loop mass-gap rate question for the ordinary sphere model posed in our earlier work \cite[Section~6, p.~37]{law}.
+\end{itemize}
+
+Take unit spins $s_x \in S^{N-1} \subset \R^N$ at $x = (t, u) \in \Z^2$, with $t$ the transfer direction. In finite volume, the weight relative to independent uniform spins on $S^{N-1}$ is proportional to
+\[
+  \exp\!\left(\beta\sum_{\langle x, y\rangle} s_x \cdot s_y\right),
+  \qquad 0 < \beta < \infty,
+\]
+with each nearest-neighbor edge counted once and zero external field. Write $\mu$ for the periodic plane state obtained as a limit from even square tori (existence of a subsequential limit follows by compactness, and even square tori pass translation, reflection, quarter-turn, and orthogonal spin symmetries to the limit). For $N \ge 3$, $\mu$ is the unique translation-invariant Gibbs state by \cite[Theorems~1 and~2]{barez}. We make no uniqueness assertion for arbitrary boundary conditions.
+
+Write $\theta$ for reflection across the time slice $t = 0$ and $\tau$ for forward translation of the support by one time step, acting on local functions of spins by replacing each spin $s_{(t,u)}$ with $s_{(-t,u)}$ and $s_{(t+1,u)}$, respectively. Let $\mathcal{H}$ be the site-reflection Hilbert space of $\mu$, obtained by completing the bounded local functions of spins at nonnegative times $\{x = (t, u) \in \Z^2 : t \ge 0\}$ modulo the null space of the reflection-positive sesquilinear form
+\[
+  \langle [P], [Q]\rangle = \E_\mu[\overline{\theta P}\, Q],
+\]
+where $\E_\mu$ denotes expectation under $\mu$, and let $T$ be the one-step transfer operator on $\mathcal{H}$, the nonnegative self-adjoint contraction determined by $T[P] = [\tau P]$ (verified in Section~\ref{sec:transfer}, following \cite[Section~5.2]{law}). Write $\mathbf{1}$ for the constant vector $[1] \in \mathcal{H}$ and $\mathcal{I} \subset \mathcal{H}$ for the closed subspace of vectors fixed under simultaneous $\SO(N)$ rotations of all spins. Set
+\[
+  \full = \full(\beta) = -\log\|T|_{\mathbf{1}^\perp}\|,
+  \qquad \gap = \gap(\beta) = -\log\|T|_{\mathcal{I} \cap \mathbf{1}^\perp}\|,
+\]
+with the natural logarithm and the convention $-\log 0 = +\infty$. Let $s_{x, a}$ denote the $a$-th coordinate of $s_x$ ($a \in \{1, \ldots, N\}$), and define the axial spin two-point function $G(h) = \E_\mu[s_{(0,0),1} s_{(h,0),1}]$.
+
+\begin{theorem}\label{th:gap}
+For every integer $N \ge 3$ and every $0 < \beta < \infty$, we have $G(h) > 0$ for every positive integer $h$, and along positive integers $h$,
+\[
+  0 < \full = \spin := -\lim_{h\to\infty} h^{-1}\log G(h)
+    \ \le\ \gap \ \le\ 2\spin < \infty.
+\]
+Moreover, for each fixed $N \ge 4$ and any $m \in \{\full, \spin, \gap\}$, writing $m = m(\beta)$ to display the temperature dependence,
+\begin{equation}\label{eq:law}
+  \lim_{\beta\to\infty} \frac{-\log m(\beta)}{\beta}
+    = \frac{2\pi}{N - 2}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Four-component equality, sector endpoints, and scope]\label{rem:scope}
+When $N = 4$, simultaneous spin inversion $-I_4$ belongs to $\SO(4)$, so the lower bound on the inversion-even gap in \cite[Proposition~2.3]{four} matches the upper bound $\gap \le 2\spin$ in Theorem~\ref{th:gap} and gives the exact equality $\gap = 2\spin$ at every $0 < \beta < \infty$. In general, however, the $\SO(N)$-fixed subspace $\mathcal{I}$ differs from the subspace even under simultaneous spin inversion (for odd $N$, $-I_N \notin \SO(N)$). Furthermore, the identity $\full = \spin$ means that a single spin component detects the spectral endpoint of $T|_{\mathbf{1}^\perp}$ even if there is no eigenvector at that endpoint, and the bounds $\spin \le \gap \le 2\spin$ apply to the invariant subspace $\mathcal{I} \cap \mathbf{1}^\perp$ as a whole without asserting that any particular observable attains either endpoint. For the infinite-volume transfer-operator results (Theorem~\ref{th:gap}), we treat only the zero-field, nearest-neighbor bilinear ferromagnet of unit spins on $\Z^2$ in its periodic plane state $\mu$; nothing here proves uniqueness under arbitrary boundary conditions, an exact factor of two for general $N$, or claims for real projective spins $\mathbb{RP}^{N-1}$ or general nonlinear interactions.
+\end{remark}
+
+\paragraph{Relation to earlier work.}
+For $N = 3$, \cite[Propositions~4.1 and~4.3]{three} already proves a quadratic covariance bound for even monomials on finite graphs and a bound on the inversion-even transfer norm at fixed cutoff and finite circumference, while \cite[(13.9), p.~106]{conto3} gives exponential covariance decay for bounded local plane observables in separated slabs along its low-temperature sequences. Here the comparison includes odd monomials as well and yields the full-gap identity and the invariant-sector bounds directly in the plane at every positive finite temperature. For $N = 4$, \cite[Propositions~2.2 and~2.3]{four} identifies the full gap and gives the stronger lower bound on the gap above constants among vectors even under simultaneous spin inversion. Those proofs use a conditional Ising model and a plane rotator for three components, and two conditional plane rotators for four; our real-stable polynomial method applies to any number of components $N \ge 2$ on finite graphs and $N \ge 3$ in the plane.
+
+In our earlier paper \cite[Theorem~1.1]{law}, we proved \eqref{eq:law} for $N \ge 4$ on each fixed nontrivial type of the effective rotation group and on their orthogonal sum, in every translation-invariant Gibbs state reflection positive through sites and bonds. The effective group is $\SO(N)$ for the sphere and $\mathrm{PSO}(N)$ for real projective space. The two-block test in \cite[Section~6, p.~37]{law} already gives the asymptotic upper bound on the invariant gap for $N \ge 4$, leaving open the lower bound on the invariant gap for $N \ge 5$. In the present paper, we use two separated individual spins at fixed $\beta$ for the upper bound $\gap \le 2\spin$ (following the fixed-time separation order of limits of \cite[Proposition~D.1, pp.~34--35]{pcm}) and prove the general finite-graph correlation inequality (Theorem~\ref{th:mono}) to obtain the lower bound $\full = \spin \le \gap$ at every $0 < \beta < \infty$, thereby closing the invariant-sector rate \eqref{eq:law} for $N \ge 5$ in the bilinear sphere model.
+
+\section{The finite-graph estimate}\label{sec:finite}
+
+On a finite undirected graph, take the probability law proportional to
+$\exp(\sum_{xy} b_{xy} s_x \cdot s_y)$ relative to independent uniform unit spins $s_x \in S^{N-1} \subset \R^N$, with all couplings $b_{xy} \ge 0$ finite, each edge counted once, and zero field. Write $\E$ for expectation under this law and $\Cov(X, Y) = \E[XY] - \E[X]\E[Y]$ for bilinear covariance, and write $s_{x, a}$ for the $a$-th coordinate of $s_x$. Labels $i$ specify sites $x_i$ and coordinates $a_i \in \{1, \ldots, N\}$; both sites and coordinates may repeat.
+
+\begin{theorem}\label{th:mono}
+Let $N \ge 2$ be an integer, and let $I, J$ be disjoint nonempty finite label sets with $n = |I| + |J|$. For any label set $D$, write $U_D = \prod_{i \in D} s_{x_i, a_i}$. Then
+\[
+  \big|\Cov(U_I, U_J)\big|
+    \le 64^n n!\, t, \qquad
+  t = \max_{i \in I,\, j \in J} \big|\E[s_{x_i, 1} s_{x_j, 1}]\big|.
+\]
+\end{theorem}
+
+\subsection{From spin coordinates to polynomials}
+We use classical analogues of the charged letters, generating polynomial, and coordinate decomposition of \cite[(3.21), (3.27), (3.30)]{charged}. Let $(e_1, \ldots, e_N)$ be the standard basis of $\R^N$. For each slot $i \in L := I \cup J$, choose a real vector $v_i \in \R^N$ with $v_i \perp e_1$ and $|v_i| \le 1$, and for complex variables $z = (z_i)_{i \in L}$ put
+\[
+  C_i = v_i \cdot s_{x_i} - \ii s_{x_i, 1}, \qquad
+  F(z) = \E\prod_{i \in L} (1 + z_i C_i) = \sum_{D \subset L} m_D z_D,
+\]
+where $z_D = \prod_{i \in D} z_i$ and $m_D = \E\prod_{i \in D} C_i$. Here $\subset$ allows equality. As $|C_i| \le 1$, all coefficients $m_D$ have modulus at most one. Simultaneous reflection of the first coordinate gives complex conjugation of the letters $C_i$ and preserves the law, so all coefficients $m_D$ are real.
+
+\begin{lemma}\label{lem:ray}
+The multiaffine polynomial $F$ is real stable, meaning it has real coefficients and no zero when all variables lie in the open upper half-plane. For distinct $a, b \in L$, write
+\[
+  F = P + z_a A + z_b B + z_a z_b H,
+\]
+where $P, A, B, H$ are polynomials in the remaining variables $(z_i)_{i \in L \setminus \{a, b\}}$. For every real assignment of the remaining variables,
+\begin{equation}\label{eq:ray}
+  AB - PH \ge 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the notation of \cite[Theorem~5.1, p.~12]{rotors} (compare \cite[Corollary~1.5]{rotors} for two spins), take $g_i = e_1 + \ii v_i$ and $\zeta_i = -\ii z_i$. Thus $g_i$ belongs to the set $\mathcal{K}$ of that theorem, $\Re\zeta_i > 0$ when $\Im z_i > 0$, and $\zeta_i g_i \cdot s_{x_i} = z_i C_i$. Use exponent one on each field factor, keeping different labels at the same site. Take the identity rotations on the edges and replace each exponential by
+\[
+  (1 + b_{xy}\, s_x \cdot s_y / M)^M
+\]
+with an integer $M > \max(\{b_{xy}\} \cup \{0\})$. That theorem gives nonvanishing of the numerator of the modified expectation, while its denominator is positive. Uniform convergence on compact sets of field variables follows from boundedness of the spins. The limit has constant term one, so Hurwitz's theorem gives stability.
+
+For Br\"and\'en's Rayleigh inequality \eqref{eq:ray}, see \cite[Theorem~5.6]{branden}. We follow the bivariate proof in \cite[(3.16), p.~23]{charged}. Specializing the remaining variables to real values by a limit from the upper half-plane preserves stability unless the resulting polynomial is identically zero. In the latter case \eqref{eq:ray} holds with equality. Otherwise, if $AB - PH < 0$, then $B$ and $H$ cannot both vanish. For $z_a$ in the open upper half-plane, the root
+$z_b = -(P + A z_a)/(B + H z_a)$ has imaginary part
+$(PH - AB)\Im z_a / |B + H z_a|^2 > 0$, a contradiction.
+\end{proof}
+
+\subsection{Averaging over signs}
+We adapt the product comparison of \cite[Theorem~3.3(iii), Step~4, p.~27]{charged} for ordered quantum spin correlations; Step~3 on that page already averages signs for a four-point bound. Here we use a weighted sign average at every degree and retain the individual subset sizes to obtain factorial growth.
+
+\begin{proof}[Proof of Theorem~\ref{th:mono}]
+Set $F^0 = F|_{z_j = 0\ (j \in J)}\, F|_{z_i = 0\ (i \in I)}$. Write $F^0 = \sum_{D \subset L} m_D^0 z_D$ and $d_D = m_D - m_D^0$. If $D$ lies entirely on either side then $d_D = 0$. In particular, $d_L$ is the covariance of the two products of letters. We show that
+\[
+  |d_L| \le c_n t, \qquad c_n = 64^n n!.
+\]
+For a pair $i \in I$, $j \in J$, the single-letter means vanish and orthogonal invariance gives
+\[
+  d_{\{i, j\}} = (v_i \cdot v_j - 1)\E[s_{x_i, 1} s_{x_j, 1}].
+\]
+This settles $n = 2$.
+
+Take $n \ge 3$ and assume the assertion for shorter lists. Choose $a \in I$, $b \in J$, and put $K = L \setminus \{a, b\}$, $k = n - 2$. Use the notation of Lemma~\ref{lem:ray}, with superscript $0$ for the corresponding polynomials of $F^0$. We have $A^0 B^0 = P^0 H^0$ because $F^0$ factors across the partition. Remove the top monomial by writing
+\[
+  H - H^0 = H' + d_L z_K.
+\]
+Inequality \eqref{eq:ray} now gives
+\begin{equation}\label{eq:split}
+  P d_L z_K \le
+  (A - A^0) B + A^0 (B - B^0) - (P - P^0) H^0 - P H'.
+\end{equation}
+Each product on the right has one factor with coefficients bounded by one in modulus. The other factor is a difference, possibly with the top monomial removed. At a subset $S \subset K$ of size $s < k$, the latter coefficient is at most $c_{s + 2} t$ in modulus, by induction applied after adjoining at most two labels (if the restriction has no labels on one side, the coefficient vanishes). At $S = K$, the bound is $c_{n - 1} t$, since the coefficient in $H'$ is zero.
+
+If $d_L = 0$ we are done. Otherwise, let $z_i = r\varepsilon_i$ for $i \in K$, where $r = 1/2$ and the signs $\varepsilon_i \in \{-1, 1\}$ are independent and uniform. Multiply \eqref{eq:split} by
+\[
+  1 + \operatorname{sgn}(d_L) \prod_{i \in K} \varepsilon_i
+\]
+and average over the signs. This weight is nonnegative. Divide by $r^k$. Since the product of the signs on two subsets has mean one precisely when the subsets agree, while multiplying by $\prod_{i \in K}\varepsilon_i$ instead selects complementary subsets, the left side becomes
+$|d_L| + d_L m_K r^k \ge |d_L|/2$
+because $k \ge 1$ and $|m_K| \le 1$. Within each product on the right, only monomials indexed by equal or complementary subsets can contribute. A subset of size $s$ in the difference factor therefore carries weights of modulus at most $r^{2s - k}$ and $1$. The bound for each of the four products after averaging and division is
+\[
+  t\left[\sum_{s = 0}^{k - 1} \binom{k}{s}(1 + 2^{k - 2s}) c_{s + 2}
+    + (1 + 2^{-k}) c_{n - 1}\right].
+\]
+With $j = k - s$, we have $\binom{k}{j}(n - j)!/n! \le 1/j!$ and $2^{2j - k} \le 2^j$. Thus the bracket divided by $c_n$ is at most
+\[
+  \sum_{j \ge 1} \frac{1 + 2^j}{64^j j!}
+    + \frac{2}{64 n} < \frac{1}{8}.
+\]
+The last inequality already follows by replacing $j!$ by one and summing the two geometric series. Adding the four bounds yields $|d_L|/2 \le \frac{1}{2} c_n t$ and proves the induction.
+
+Finally, writing $C_x(v) = v \cdot s_x - \ii s_{x, 1}$, we have $s_{x, 1} = \ii C_x(0)$ and $s_{x, \ell} = (C_x(e_\ell) - C_x(-e_\ell))/2$ for $\ell > 1$. The absolute coefficients sum to one in both expressions. Multilinearity gives the result.
+\end{proof}
+
+\section{The transfer spectrum}\label{sec:transfer}
+
+\begin{proof}[Proof of Theorem~\ref{th:gap}]
+The finite-graph bound (Theorem~\ref{th:mono}) passes to the periodic plane state $\mu$ for every fixed list of labels. Recall that $\theta$ denotes reflection in $t = 0$ and $\tau$ denotes forward translation of the support by one time step. As in \cite[Section~5.2]{law}, $\mathcal{H}$ is the completion of the bounded local functions of spins at nonnegative times, modulo the null space, in the form
+\[
+  \langle [P], [Q]\rangle = \E_\mu[\overline{\theta P}\, Q].
+\]
+Site-reflection positivity on even square tori follows by conditioning on the fixed slices, and bond-reflection positivity follows from the positive definite crossing kernel $\exp(\beta s \cdot s')$, by its power series. Both pass to the limit $\mu$, first for continuous functions and then by local $L^2$ approximation. The map $[P] \mapsto [\tau P]$ is symmetric. The inequality
+$\|[\tau P]\|^2 \le \|[P]\|\|[\tau^2 P]\|$, iterated with the uniform bound $\|[\tau^j P]\| \le \|P\|_{L^2(\mu)}$, shows that it defines a contraction $T$ on $\mathcal{H}$. Bond reflection makes $T$ nonnegative. We have $T\mathbf{1} = \mathbf{1}$. Spatial translations and spin rotations act unitarily on $\mathcal{H}$ and commute with $T$.
+
+\paragraph{The spin rate.}
+For this comparison and the full-gap identification below, we follow \cite[Proposition~2.3]{four}. Let $r$ be the supremum of the support of the $T$-spectral measure of $v = [s_{(0,0),1}]$. The measure has total mass $1/N$ and $G(h) = \langle v, T^h v\rangle$. Thus $G(h)^{1/h} \to r$. Applying Cauchy--Schwarz to $T^{h/2} v$ and its spatial translate gives
+\begin{equation}\label{eq:spatial}
+  |\E_\mu[s_{(0,0),1} s_{(h, u), 1}]|
+    \le G(h) \le r^h / N
+    \qquad (h \ge 0,\ u \in \Z).
+\end{equation}
+Here $h$ is a nonnegative integer and half powers are spectral powers.
+
+In particular, $r > 0$ once $G(1) > 0$. On a torus, condition on the transverse coordinates and the first-coordinate magnitudes $b_x = |s_{x, 1}|$. The remaining signs have an Ising law with nonnegative couplings $\beta b_x b_y$ and zero field. Their correlation across an edge is at least $\tanh(\beta b_x b_y)$: indeed, after deleting that edge their correlation $c$ is nonnegative by expanding the edge weights into constant and sign-product terms with nonnegative coefficients, and restoring the edge gives $(c + q)/(1 + c q) \ge q$ with $q = \tanh(\beta b_x b_y)$. Hence $G(1) \ge \E_\mu[b_x b_y \tanh(\beta b_x b_y)] > 0$ for the time edge $\{x, y\} = \{(0, 0), (1, 0)\}$, since the two-site Gibbs conditional has positive density against the product of uniform measures. The spin spectral measure thus has positive mass in $(0, 1]$, giving $G(h) > 0$ for every positive integer $h$.
+
+For $N \ge 4$ we have $r < 1$ by the gap in the vector representation in \cite[Theorem~1.1]{law}. For $N = 3$, we use \cite[Theorem~1.1]{decay} on finite free squares. To see why the free estimate applies here, choose the origin uniformly in a growing free square, independently of the spins, translate the configuration accordingly, and fill the exterior with one fixed spin. In every local limit the origin has receding boundary in probability; more precisely, the fraction of choices within any fixed distance of the boundary tends to zero. Translation invariance follows by comparing the uniform distributions of the origin and its translate. The Gibbs identities against continuous local tests pass to the limit since they hold whenever the test and the conditional region with its neighbors lie inside the square. The limit is therefore $\mu$ by \cite[Theorems~1 and~2]{barez}. The uniform exponential spin estimate passes to the limit for every fixed pair, giving $r < 1$.
+
+\paragraph{The full gap.}
+For any centered polynomial $P$ in finitely many spins at nonnegative times, expand $\langle [P], T^h [P]\rangle$ as a finite sum of covariances of monomials. Each reflected monomial and each translated monomial are separated in time by at least $h$. Constants give zero covariance. Theorem~\ref{th:mono} and \eqref{eq:spatial} thus give
+\[
+  0 \le \langle [P], T^h [P]\rangle \le C_P r^h.
+\]
+Positivity of the spectral measure excludes support above $r$. Such vectors are dense in $\mathbf{1}^\perp$ by polynomial approximation in the finite marginals and the $L^2$ bound on the reflection norm. The spectral projection of $T$ on $(r, 1]$ therefore vanishes on $\mathbf{1}^\perp$. The vector $v$ belongs to $\mathbf{1}^\perp$ and to the vector isotypic subspace, so the operator norms on both spaces are exactly $r$.
+
+\paragraph{The invariant gap.}
+Let $\rho = \|T|_{\mathcal{I} \cap \mathbf{1}^\perp}\|$, so $\rho \le r$. For an integer $R > 0$, set
+\[
+  B_R = s_{(0,0)} \cdot s_{(0,R)}
+    - \E_\mu[s_{(0,0)} \cdot s_{(0,R)}].
+\]
+Its class $[B_R]$ lies in $\mathcal{I} \cap \mathbf{1}^\perp$. Its squared norm is the variance of a variable in $[-1, 1]$ since the sites lie on the reflection slice $t = 0$, so $\|[B_R]\|^2 \le 1$. Fix $h \ge 1$ first, and send $R \to \infty$ before taking $h$-th roots; in our earlier work on two-dimensional principal chiral models \cite[Proposition~D.1, pp.~34--35]{pcm}, this order of limits for separated single spins is used for nontrivial representation types in the $\mathrm{SU}(2)$ model (while centered invariant blocks are discussed in \cite[Section~6, p.~22]{pcm}), and here we apply it to the centered invariant probe $[B_R] \in \mathcal{I} \cap \mathbf{1}^\perp$ for every $N \ge 3$. In the product of the two scalar products at times $0$ and $h$, group the two coordinates at spatial position $0$ together, and those at spatial position $R$ together. By quarter-turn symmetry of the square limit $\mu$, \eqref{eq:spatial} also bounds correlations at spatial separation $R$ by $r^R / N$. Thus Theorem~\ref{th:mono} factors each of these four-point expectations up to an error tending to zero as $R \to \infty$. The centering term tends to zero as well. Orthogonal invariance gives
+\[
+  \rho^h \ \ge\ \lim_{R\to\infty} \langle [B_R], T^h [B_R]\rangle
+    = \sum_{i, j = 1}^N (\delta_{ij} G(h))^2 = N G(h)^2.
+\]
+Taking $h$-th roots and then sending $h \to \infty$ gives $\rho \ge r^2$. This proves the gap bounds $\spin \le \gap \le 2\spin$. When $N = 4$, simultaneous spin inversion belongs to $\SO(4)$, so \cite[Proposition~2.3]{four} also gives $\rho \le r^2$ and hence $\gap = 2\spin$. Finally, for $N \ge 4$, applying \cite[Theorem~1.1]{law} to the vector representation and combining it with $\full = \spin \le \gap \le 2\spin$ yields \eqref{eq:law}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{10}
+\bibitem{barez} S. Barez, \emph{Translation-invariant Gibbs states of the classical $O(N)$ model}, \href{https://hexagonmath.org/pdf/2612.07648v1}{Hexagon 2612.07648v1} (2026).
+\bibitem{branden} P. Br\"and\'en, \emph{Polynomials with the half-plane property and matroid theory}, Adv. Math. \textbf{216} (2007), 302--320, \href{https://arxiv.org/abs/math/0605678v4}{arXiv:math/0605678v4}.
+\bibitem{charged} S. Cao, X. Yu, and X. Li, \emph{Critical continuity and periodic KMS uniqueness for three- and higher-dimensional quantum Heisenberg antiferromagnets}, \href{https://hexagonmath.org/pdf/2612.09121v1}{Hexagon 2612.09121v1} (2026).
+\bibitem{rotors} I. D'Ambrosio, \emph{Partition function zeros of ferromagnetic classical rotors with any number of components are purely imaginary}, \href{https://hexagonmath.org/pdf/2612.05780v2}{Hexagon 2612.05780v2} (2026).
+\bibitem{pcm} D. Goel, \emph{One-loop mass-gap law proven in every charged sector of 2D principal chiral models}, v3, Zenodo (December 2026), \href{https://doi.org/10.5281/zenodo.25553611}{doi:10.5281/zenodo.25553611}.
+\bibitem{law} D. Goel, \emph{Polyakov's (1975) mass-gap law holds for every charge in 2D $O(N)$ models with $N \ge 4$}, Zenodo (December 2026), \href{https://doi.org/10.5281/zenodo.25648945}{doi:10.5281/zenodo.25648945}.
+\bibitem{three} OpenAI, \emph{An isolated particle pole for the two-dimensional $O(3)$ spin field}, preprint, October 4, 2026, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/An-Isolated-Particle-Pole-for-the-Two-Dimensional-O3-Spin-Field-October-4-2026/o3-particle-pole.pdf}{github.com/openai/math}.
+\bibitem{four} OpenAI, \emph{Exact mass asymptotics for the two-dimensional $O(4)$ lattice model}, preprint, October 5, 2026, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Exact-mass-asymptotics-for-the-two-dimensional-O4-lattice-model-October-5-2026/exact-mass-o4.pdf}{github.com/openai/math}.
+\bibitem{decay} OpenAI, \emph{Exponential decay in two-dimensional classical $O(n)$ models}, preprint, September 23, 2026, \href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Exponential-decay-in-two-dimensional-classical-On-models-September-23-2026/paper.pdf}{github.com/openai/math}.
+\bibitem{conto3} OpenAI, \emph{The canonical massive continuum limit of the two-dimensional $O(3)$ model}, preprint, October 4, 2026, \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-canonical-massive-continuum-limit-of-the-two-dimensional-O3-model-October-4-2026/massive-continuum-o3.pdf}{github.com/openai/math}.
+\end{thebibliography}
+
+\end{document}
