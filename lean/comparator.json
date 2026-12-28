@@ -1,0 +1,17 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "Spin.transfer_gap",
+    "Spin.one_loop_sphere",
+    "Spin.inversion_four",
+    "Spin.finite_sphere",
+    "Spin.sphere_stability"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
